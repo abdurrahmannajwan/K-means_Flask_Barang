@@ -1,0 +1,11 @@
+.loginbg{
+    background-image: url("../assets/SR12.png");
+    height: 100vh;
+}
+.dashboardbg{
+    background-image: url("../assets/SR12.png");
+    height: 100vh;
+}
+.text-white h3 {
+    color: white;
+}

@@ -1,0 +1,190 @@
+{% extends 'layouts/main.html' %}
+
+{% block content %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard K-Means Penjualan</title>
+
+    <link rel="stylesheet" 
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body class="bg-light">
+<div class="dashboardbg">
+<div class="container py-4">
+
+    <h3 class="mb-3 fw-bold" class="">Dashboard Analisis Penjualan</h3>
+
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card shadow-sm text-center p-3">
+                <h4 id="totalProduk">0</h4>
+                <p class="text-muted">Total Produk</p>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm text-center p-3">
+                <h4 id="jumlahCluster">0</h4>
+                <p class="text-muted">Jumlah Klaster</p>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm text-center p-3">
+                <h4 id="nilaiDBI">-</h4>
+                <p class="text-muted">Nilai DBI</p>
+            </div>
+        </div>
+
+    </div>
+
+    <hr class="my-4">
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card p-3 shadow-sm">
+                <h5 class="text-center">Distribusi Jumlah Klaster</h5>
+                <canvas id="pieCluster"></canvas>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card p-3 shadow-sm">
+                <h5 class="text-center">Visualisasi Klaster (Penjualan vs Laba)</h5>
+                <canvas id="scatter"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <hr class="my-4">
+
+    <div class="card p-3 shadow-sm">
+        <h5>Produk Terlaris</h5>
+
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Produk</th>
+                    <th>Penjualan</th>
+                    <th>Laba</th>
+                    <th>Cluster</th>
+                </tr>
+            </thead>
+            <tbody id="tabelLaris"></tbody>
+        </table>
+    </div>
+
+</div>
+
+
+<script>
+// ==================== FETCH DATA OTOMATIS (SEMUA LOGIKA DI SINI) =====================
+async function loadDashboard() {
+    try {
+        // --- 1. Fetch data Klaster dan DBI ---
+        let klasterRes = await fetch('/jumlah_klaster');
+        let klasterData = await klasterRes.json();
+        
+        let dbiRes = await fetch('/dbi');
+        let dbiData = await dbiRes.json();
+
+        // --- 2. Cek ketersediaan data klaster ---
+        if (klasterData.label && klasterData.jumlah && dbiData.dbi !== null) {
+            
+            // A. Update Jumlah Klaster
+            document.getElementById("jumlahCluster").textContent = klasterData.label.length;
+
+            // B. Update DBI (Menggunakan toFixed(4) untuk format)
+            document.getElementById("nilaiDBI").textContent = parseFloat(dbiData.dbi).toFixed(4);
+
+            // C. Render Pie Chart
+            const ctxPie = document.getElementById("pieCluster");
+            new Chart(ctxPie, {
+                type: "pie",
+                data: {
+                    labels: klasterData.label,
+                    datasets: [{
+                        data: klasterData.jumlah,
+                        backgroundColor: ['#FF6384','#36A2EB','#FFCE56','#4BC0C0', '#9966FF', '#FF9F40', '#4D5360', '#A1B7C9', '#F7464A', '#46BFBD', '#FDB45C', '#949FB1', '#6A4D9F', '#363945']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                }
+            });
+
+        } else {
+            // Jika klastering belum dijalankan, tunggu 2 detik dan coba lagi
+            document.getElementById("nilaiDBI").textContent = "-";
+            setTimeout(loadDashboard, 2000);
+        }
+
+        // --- 3. Fetch data Scatter dan Tabel Laris ---
+        let allRes = await fetch('/api/all');
+        let rows = await allRes.json();
+
+        // A. Total Produk
+        document.getElementById("totalProduk").textContent = rows.length;
+
+        // B. Scatter Chart
+        let scatterData = {
+            datasets: [{
+                label: 'Produk',
+                data: rows.map(r => ({ x: r.penjualan, y: r.laba })),
+                backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                pointRadius: 5
+            }]
+        };
+        new Chart(document.getElementById("scatter"), {
+            type: 'scatter',
+            data: scatterData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    x: { title: { display: true, text: 'Penjualan' } },
+                    y: { title: { display: true, text: 'Laba' } }
+                }
+            }
+        });
+
+        // C. Tabel Produk Terlaris
+        let sorted = rows.sort((a,b) => b.penjualan - a.penjualan);
+        let html = "";
+        sorted.slice(0,10).forEach(r => {
+            html += `<tr>
+                <td>${r.produk}</td>
+                <td>${r.penjualan.toLocaleString('id-ID')}</td>
+                <td>${r.laba.toLocaleString('id-ID')}</td>
+                <td>${r.cluster}</td>
+            </tr>`;
+        });
+        document.getElementById("tabelLaris").innerHTML = html;
+
+    } catch(err) {
+        console.error("Gagal load dashboard:", err);
+        // Biarkan tetap "-" atau tampilkan pesan error jika fetch gagal
+        document.getElementById("nilaiDBI").textContent = "Error";
+        setTimeout(loadDashboard, 5000); 
+    }
+}
+
+// Jalankan saat halaman siap
+document.addEventListener('DOMContentLoaded', loadDashboard);
+
+
+</script>
+</div>
+</body>
+</html>
+
+{% endblock %}

@@ -1,0 +1,314 @@
+{% extends 'layouts/main.html' %}
+
+{% block content %}
+<div class="dashboardbg py-4">
+
+<div class="container-fluid">
+
+    <!-- CARD UTAMA -->
+    <div class="card shadow-sm border-0 rounded-4 p-4">
+
+        <!-- HEADER -->
+        <div class="mb-4">
+            <h3 class="fw-bold mb-1">Input Data</h3>
+            <p class="text-muted mb-0">
+                Silakan unggah dataset penjualan dalam format excle / manual
+            </p>
+        </div>
+
+        <hr>
+
+        <!-- ALERT -->
+        {% if pesan %}
+            {% if status == true %}
+            <div class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
+                <i class="fas fa-check-circle me-2"></i>{{ pesan }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% else %}
+            <div class="alert alert-danger alert-dismissible fade show rounded-3" role="alert">
+                <i class="fas fa-exclamation-triangle me-2"></i>{{ pesan }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endif %}
+        {% endif %}
+
+        <!-- FORM UPLOAD -->
+        <form action="" method="post" enctype="multipart/form-data" class="mt-3">
+            <div class="mb-3">
+                <label class="form-label fw-semibold"></label>
+                <input class="form-control form-control-lg" type="file" name="file" accept=".csv, .xlsx, .xls" required>
+<small class="text-muted">
+    <i class="fas fa-info-circle"></i> Mendukung format .csv, .xlsx, dan .xls
+</small>
+                </small>
+            </div>
+
+            <button type="submit" class="btn btn-primary px-4">
+                <i class="fas fa-save me-1"></i> Simpan Data
+            </button>
+        </form>
+        
+
+        <!-- DATASET -->
+        {% if data %}
+        
+        <div class="d-flex justify-content-between align-items-center mt-5 mb-3">
+            <h5 class="fw-bold mb-0">📁 Dataset Penjualan</h5>
+
+            <a href="{{ url_for('hapus_data') }}"
+               class="btn btn-outline-danger btn-sm"
+               onclick="return confirm('PERINGATAN: Anda akan menghapus SEMUA data dataset dan instruksi. Tindakan ini tidak dapat dibatalkan. Lanjutkan?');">
+                <i class="fas fa-trash"></i> Hapus Semua Data
+            </a>
+        </div>
+
+        <!-- ACCORDION -->
+        <div class="accordion" id="accordionData">
+            <div class="accordion-item border-0 shadow-sm rounded-3">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed fw-semibold" type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#collapseData">
+                        Tampilkan Data CSV
+                    </button>
+                </h2>
+
+                <div id="collapseData" class="accordion-collapse collapse">
+                    <div class="accordion-body">
+
+                        <!-- TABLE -->
+                        <div class="table-responsive mt-3">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-dark text-center">
+                                    <tr>
+                                        <th>CODE</th>
+                                        <th>PRODUK</th>
+                                        <th>PENJUALAN</th>
+                                        <th>TRANSAKSI</th>
+                                        <th>ITEM</th>
+                                        <th>DISKON</th>
+                                        <th>LABA</th>
+                                        <th>NILAI TOTAL</th>
+                                        <th>RATA-RATA</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for hasil in data %}
+                                    <tr>
+                                        <td>{{ hasil['code'] }}</td>
+                                        <td>{{ hasil['produk'] }}</td>
+                                        <td>{{ hasil['penjualan'] }}</td>
+                                        <td>{{ hasil['transaksi'] }}</td>
+                                        <td>{{ hasil['item'] }}</td>
+                                        <td>{{ hasil['diskon'] }}</td>
+                                        <td>{{ hasil['laba'] }}</td>
+                                        <td>{{ hasil['nilai_total'] }}</td>
+                                        <td>{{ hasil['rata_rata'] }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button type="button" class="btn btn-success px-4 ms-2" data-bs-toggle="modal" data-bs-target="#modalTambahManual">
+    <i class="fas fa-plus me-1"></i> Tambah Satu Data
+</button>
+
+<div class="modal fade" id="modalTambahManual" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Input Data Produk Manual</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{{ url_for('tambah_manual') }}" method="POST">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Kode Produk</label>
+                            <input type="text" name="code" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Nama Produk</label>
+                            <input type="text" name="produk" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Kelas Produk</label>
+                            <input type="text" name="class_produk" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Penjualan</label>
+                            <input type="number" step="any" name="penjualan" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Transaksi</label>
+                            <input type="number" step="any" name="transaksi" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Item</label>
+                            <input type="number" step="any" name="item" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Diskon</label>
+                            <input type="number" step="any" name="diskon" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Laba</label>
+                            <input type="number" step="any" name="laba" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Nilai Total</label>
+                            <input type="number" step="any" name="nilai_total" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Rata-rata</label>
+                            <input type="number" step="any" name="rata_rata" class="form-control">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan ke Dataset</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<div class="table-responsive mt-3">
+    <table class="table table-hover align-middle">
+        <thead class="table-dark text-center">
+            <tr>
+                <th>CODE</th>
+                <th>PRODUK</th>
+                <th>PENJUALAN</th>
+                <th>TRANSAKSI</th>
+                <th>ITEM</th>
+                <th>LABA</th>
+                <th style="width: 200px;">AKSI</th> </tr>
+        </thead>
+        <tbody>
+            {% for hasil in data %}
+            <tr>
+                <td>{{ hasil['code'] }}</td>
+                <td>{{ hasil['produk'] }}</td>
+                <td>{{ hasil['penjualan'] }}</td>
+                <td>{{ hasil['transaksi'] }}</td>
+                <td>{{ hasil['item'] }}</td>
+                <td>{{ hasil['laba'] }}</td>
+                <td class="text-center">
+                    <button type="button" class="btn btn-sm btn-warning fw-bold" 
+                        data-bs-toggle="modal" data-bs-target="#modalEdit"
+                        data-id="{{ hasil['id'] }}" 
+                        data-code="{{ hasil['code'] }}"
+                        data-produk="{{ hasil['produk'] }}"
+                        data-class="{{ hasil['class_produk'] }}"
+                        data-penjualan="{{ hasil['penjualan'] }}"
+                        data-transaksi="{{ hasil['transaksi'] }}"
+                        data-item="{{ hasil['item'] }}"
+                        data-diskon="{{ hasil['diskon'] }}"
+                        data-laba="{{ hasil['laba'] }}"
+                        data-nilai="{{ hasil['nilai_total'] }}"
+                        data-rata="{{ hasil['rata_rata'] }}">
+                        <i class="fas fa-edit me-1"></i> Edit
+                    </button>
+                    
+                    <a href="{{ url_for('hapus_satu_data', id=hasil['id']) }}" 
+                       class="btn btn-sm btn-danger fw-bold" 
+                       onclick="return confirm('Apakah Anda yakin ingin menghapus data ini?')">
+                        <i class="fas fa-trash me-1"></i> Hapus
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="modal fade" id="modalEdit" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title fw-bold text-dark">Edit Data Produk</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="{{ url_for('edit_data') }}" method="POST">
+                <div class="modal-body">
+                    <input type="hidden" name="id" id="edit-id">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Kode Produk (Read-Only)</label>
+                            <input type="text" id="edit-code" class="form-control bg-light" readonly disabled>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Nama Produk</label>
+                            <input type="text" name="produk" id="edit-produk" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Kelas Produk</label>
+                            <input type="text" name="class_produk" id="edit-class" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Penjualan</label>
+                            <input type="number" step="any" name="penjualan" id="edit-penjualan" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Transaksi</label>
+                            <input type="number" step="any" name="transaksi" id="edit-transaksi" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Item</label>
+                            <input type="number" step="any" name="item" id="edit-item" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Laba</label>
+                            <input type="number" step="any" name="laba" id="edit-laba" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Diskon</label>
+                            <input type="number" step="any" name="diskon" id="edit-diskon" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Nilai Total</label>
+                            <input type="number" step="any" name="nilai_total" id="edit-nilai" class="form-control">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-warning fw-bold">Update Data</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    const modalEdit = document.getElementById('modalEdit');
+    if (modalEdit) {
+        modalEdit.addEventListener('show.bs.modal', event => {
+            const button = event.relatedTarget;
+            document.getElementById('edit-id').value = button.getAttribute('data-id');
+            document.getElementById('edit-code').value = button.getAttribute('data-code');
+            document.getElementById('edit-produk').value = button.getAttribute('data-produk');
+            document.getElementById('edit-class').value = button.getAttribute('data-class');
+            document.getElementById('edit-penjualan').value = button.getAttribute('data-penjualan');
+            document.getElementById('edit-transaksi').value = button.getAttribute('data-transaksi');
+            document.getElementById('edit-item').value = button.getAttribute('data-item');
+            document.getElementById('edit-diskon').value = button.getAttribute('data-diskon');
+            document.getElementById('edit-laba').value = button.getAttribute('data-laba');
+            document.getElementById('edit-nilai').value = button.getAttribute('data-nilai');
+        });
+    }
+</script>
+        {% endif %}
+
+    </div>
+
+</div>
+</div>
+{% endblock %}

@@ -1,0 +1,118 @@
+{% include 'layouts/header.html' %}
+
+<style>
+/* Background */
+
+/* Bunga dekorasi */
+.flower {
+    position: absolute;
+    font-size: 2.2rem;
+    opacity: 0.25;
+    pointer-events: none;
+    animation: float 4s ease-in-out infinite;
+}
+
+.flower-top-left {
+    top: 12px;
+    left: 14px;
+}
+
+.flower-top-right {
+    top: 12px;
+    right: 14px;
+}
+
+.flower-bottom-left {
+    bottom: 12px;
+    left: 14px;
+}
+
+.flower-bottom-right {
+    bottom: 12px;
+    right: 14px;
+}
+
+@keyframes float {
+    0%   { transform: translateY(0); }
+    50%  { transform: translateY(-6px); }
+    100% { transform: translateY(0); }
+}
+</style>
+<div class="dashboardbg">
+<div class="loginbg d-flex align-items-center justify-content-center vh-100">
+    <div class="container">
+        <div class="row justify-content-end">
+            <div class="col-md-5 col-lg-4">
+                
+                <div class="card shadow-lg border-0 rounded-4 position-relative overflow-hidden">
+                    
+                    <!-- Bunga di setiap sisi -->
+                    <span class="flower flower-top-left">🌸</span>
+                    <span class="flower flower-top-right">🌼</span>
+                    <span class="flower flower-bottom-left">🌷</span>
+                    <span class="flower flower-bottom-right">🌺</span>
+
+                    <div class="card-body p-4 p-md-5 position-relative">
+                        
+                        <h4 class="text-center fw-bold mb-2">Selamat Datang </h4>
+                        <p class="text-center text-muted mb-4">
+                            Silakan login untuk melanjutkan
+                        </p>
+
+                        {% if pesan %}
+                        <div class="alert alert-danger text-center" role="alert">
+                            {{ pesan }}
+                        </div>
+                        {% endif %}
+
+                        <form method="POST" action="{{ url_for('login') }}">
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Nama Pengguna</label>
+                                <input type="text"
+                                       class="form-control rounded-3"
+                                       name="username"
+                                       placeholder="Masukkan username"
+                                       required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email"
+                                       class="form-control rounded-3"
+                                       name="email"
+                                       placeholder="contoh@email.com"
+                                       required>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label">Kata Sandi</label>
+                                <input type="password"
+                                       class="form-control rounded-3"
+                                       name="password"
+                                       placeholder="••••••••"
+                                       required>
+                            </div>
+
+                            <button type="submit"
+                                    class="btn btn-primary w-100 rounded-3 py-2 fw-semibold">
+                                Masuk
+                            </button>
+
+                        </form>
+
+                        <div class="text-center mt-4">
+                            <small class="text-muted">
+                                © {{ tahun if tahun else "2026" }} Teknik Informatika STMIK Pontianak
+                            </small>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+{% include 'layouts/footer.html' %}

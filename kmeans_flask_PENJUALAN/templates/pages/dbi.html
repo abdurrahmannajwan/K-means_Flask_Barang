@@ -1,0 +1,126 @@
+{% extends 'layouts/main.html' %}
+
+{% block content %}
+<div class="dashboardbg py-4">
+<div class="container-fluid">
+    <div class="card shadow-sm border-0 rounded-4 p-4">
+        <div class="d-flex align-items-center mb-3">
+            <div class="bg-primary text-white rounded-3 p-3 me-3">
+                <i class="fas fa-chart-line fa-2x"></i>
+            </div>
+            <div>
+                <h3 class="fw-bold mb-0">Evaluasi Model</h3>
+                <p class="text-muted mb-0">Davies-Bouldin Index (DBI) Analysis</p>
+            </div>
+        </div>
+        <hr>
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 rounded-4 p-4 text-center">
+            <h6 class="text-uppercase text-muted fw-bold">Silhouette Coefficient</h6>
+            <h1 class="display-4 fw-bold text-success" id="valSil">
+                {{ "%.4f"|format(session.get('silhouette', 0)) }}
+            </h1>
+            
+            {% set sil = session.get('silhouette', 0) %}
+            {% if sil > 0.7 %}
+                <span class="badge bg-success">Strong Structure</span>
+            {% elif sil > 0.5 %}
+                <span class="badge bg-info">Reasonable Structure</span>
+            {% elif sil > 0.25 %}
+                <span class="badge bg-warning text-dark">Weak Structure</span>
+            {% else %}
+                <span class="badge bg-danger">No Substantial Structure</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+            <h5 class="fw-bold">Interpretasi Silhouette</h5>
+            <p class="text-muted">
+                Rentang nilai Silhouette adalah <strong>-1 hingga +1</strong>.
+            </p>
+            <ul class="text-muted">
+                <li><strong>Mendekati +1:</strong> Data sangat cocok dengan klasternya dan jauh dari klaster lain.</li>
+                <li><strong>Mendekati 0:</strong> Data berada di perbatasan antar dua klaster (overlapping).</li>
+                <li><strong>Mendekati -1:</strong> Data kemungkinan salah masuk klaster.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+        <div class="row mt-4">
+            <div class="col-md-4">
+                <div class="card bg-light border-0 rounded-4 p-4 text-center h-100">
+                    <h6 class="text-uppercase text-muted fw-bold">Nilai DBI Saat Ini</h6>
+                    {% if data %}
+                        <h1 class="display-4 fw-bold text-primary">{{ "%.4f"|format(data) }}</h1>
+                        
+                        {% if data < 1.0 %}
+                            <span class="badge bg-success">Sangat Baik (Well Separated)</span>
+                        {% elif data < 2.0 %}
+                            <span class="badge bg-warning text-dark">Cukup Baik</span>
+                        {% else %}
+                            <span class="badge bg-danger">Kurang Optimal</span>
+                        {% endif %}
+                    {% else %}
+                        <h1 class="text-muted">Belum Ada Data</h1>
+                        <p class="small">Silakan jalankan proses klastering terlebih dahulu.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                    <h5 class="fw-bold"><i class="fas fa-info-circle text-info me-2"></i>Apa itu Davies-Bouldin Index?</h5>
+                    <p class="text-muted">
+                        Davies-Bouldin Index (DBI) digunakan untuk mengevaluasi seberapa baik algoritma klastering telah membagi data. 
+                        Metrik ini menghitung rasio jarak di dalam klaster (intra-cluster) dengan jarak antar klaster (inter-cluster).
+                    </p>
+                    <div class="alert alert-info border-0 rounded-3">
+                        <h6 class="fw-bold mb-1">Cara Membaca Skor:</h6>
+                        <ul class="mb-0">
+                            <li><strong>Semakin Rendah (Mendekati 0):</strong> Klaster semakin baik, padat, dan terpisah jauh satu sama lain.</li>
+                            <li><strong>Semakin Tinggi:</strong> Klaster mungkin saling tumpang tindih (overlap) atau tidak terdefinisi dengan baik.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <h5 class="fw-bold mb-3">Rekomendasi Tindakan</h5>
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Kondisi</th>
+                            <th>Interpretasi</th>
+                            <th>Saran</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><i class="fas fa-circle text-success me-2"></i> Skor < 1.0</td>
+                            <td>Klaster Terpisah dengan Jelas</td>
+                            <td>Model sangat akurat, bisa langsung digunakan untuk strategi pemasaran.</td>
+                        </tr>
+                        <tr>
+                            <td><i class="fas fa-circle text-warning me-2"></i> Skor 1.0 - 2.0</td>
+                            <td>Klaster Cukup Terdefinisi</td>
+                            <td>Coba ubah jumlah klaster (K) atau ganti parameter input di menu Instruksi.</td>
+                        </tr>
+                        <tr>
+                            <td><i class="fas fa-circle text-danger me-2"></i> Skor > 2.0</td>
+                            <td>Klaster Tumpang Tindih</td>
+                            <td>Data terlalu acak atau jumlah K tidak sesuai. Periksa kembali kualitas dataset Anda.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+</div>
+{% endblock %}

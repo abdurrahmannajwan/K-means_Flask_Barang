@@ -1,0 +1,73 @@
+{% extends 'layouts/main.html' %}
+
+{% block content %}
+<div class="dashboardbg">
+<div class="container-fluid">
+    <div class="container-fluid card mt-3 p-4">
+        <h3 class="">Klaster & Iterasi</h3>
+        <p>
+            Menentukan Klaster dan maksimal Iterasi
+        </p>
+        <hr>
+        {% if pesan %}
+        <div class="alert alert-success" role="alert">
+            {{ pesan }}
+        </div>
+        {% endif %}
+        <form action="" method="post" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label for="klaster" class="form-label">Masukan jumlah Klaster</label>
+                <input type="number" class="form-control" name="klaster" id="klaster" required>
+            </div>
+            <div class="mb-3">
+                <label for="iterasi" class="form-label">Masukan maksimal Iterasi</label>
+                <input type="number" class="form-control" name="iterasi" id="iterasi" required>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">Simpan</button>
+            </div>
+            <div class="mb-3 mt-3">
+                <h5>Parameter Opsional</h5>
+                <small class="text-danger">Defaultnya semuda digunakan, dan jika pilih harap MINIMAL 2 attribut</small>
+                <div class="table-responsive">
+                    <table class="table  table-bordered">
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <input name="penjualan" class="form-check-input" type="checkbox" value="penjualan" id="flexCheckChecked" checked>
+                                </td>
+                                <td>PENJUALAN</td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <input name="transaksi" class="form-check-input" type="checkbox" value="transaksi" id="flexCheckChecked" checked>
+                                </td>
+                                <td>TRANSAKSI</td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <input name="item" class="form-check-input" type="checkbox" value="item" id="flexCheckChecked" checked>
+                                </td>
+                                <td>ITEM</td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <input name="diskon" class="form-check-input" type="checkbox" value="diskon" id="flexCheckChecked" checked>
+                                </td>
+                                <td>DISKON</td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <input name="laba" class="form-check-input" type="checkbox" value="laba" id="flexCheckChecked" checked>
+                                </td>
+                                <td>LABA</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                  </div>
+            </div>
+        </form>
+    </div>
+</div>
+</div>
+{% endblock %}
