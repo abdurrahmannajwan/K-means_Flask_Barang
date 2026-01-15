@@ -4,6 +4,7 @@ Siapapun boleh menggunakan, meniru, maupun memodifikasi project ini dan disebarl
 
 pip install -r requirements.txt
 
-Link demo dan panduan instalasi : https://youtu.be/hsfGHZkXjyg
+Link demo dan panduan instalasi : 
+
 
 py -3.14 -m venv .env
